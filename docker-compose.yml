@@ -261,6 +261,32 @@ services:
       - "docktail.service.name=audiobookshelf"
       - "docktail.service.port=13378"
       - "docktail.service.service-protocol=https"
+  readmeabook:
+    image: ghcr.io/kikootwo/readmeabook:latest
+    container_name: readmeabook
+    restart: unless-stopped
+    volumes:
+      - ./config/readmeabook/config:/app/config # settings and generated secrets, keep this safe
+      - ./config/readmeabook/cache:/app/cache # cover thumbnails
+      - ./config/readmeabook/pgdata:/var/lib/postgresql/data
+      - ./config/readmeabook/redis:/var/lib/redis
+      - media:/media
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=022
+      - TZ=${TZ}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3030/api/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    labels:
+      - "docktail.service.enable=true"
+      - "docktail.service.name=readmeabook"
+      - "docktail.service.port=3030"
+      - "docktail.service.service-protocol=https"
   bazarr:
     image: linuxserver/bazarr
     container_name: bazarr
