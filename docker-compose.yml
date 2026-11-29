@@ -355,8 +355,8 @@ services:
     container_name: pihole
     hostname: shepard
     ports:
-      - "53:53/tcp"
-      - "53:53/udp"
+      - "${PIHOLE_IP}:53:53/tcp"
+      - "${PIHOLE_IP}:53:53/udp"
       - "8081:80/tcp"
     environment:
       - PUID=${PUID}
@@ -364,15 +364,9 @@ services:
       - UMASK=022
       - TZ=${TZ}
       - WEBPASSWORD_FILE=/run/secrets/pihole_webpassword
-      - FTLCONF_LOCAL_IPV4=${PIHOLE_IP}
+      - FTLCONF_dns_listeningMode=ALL
       - DNS1=1.1.1.1
       - DNS2=1.0.0.1
-    # Must add --dns arg, otherwise pi-hole fails to start with
-    # "DNS resolution is currently unavailable" message in the logs.
-    # See https://github.com/pi-hole/docker-pi-hole/issues/342
-    dns:
-      - 127.0.0.1
-      - 1.1.1.1
     volumes:
       - ./config/pihole/pihole:/etc/pihole
       - ./config/pihole/dnsmasq.d:/etc/pihole/dnsmasq.d
