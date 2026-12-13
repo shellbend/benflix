@@ -424,6 +424,39 @@ services:
       - "docktail.service.port=8080"
       - "docktail.service.service-protocol=https"
 
+  open-webui:
+    container_name: open-webui
+    image: ghcr.io/open-webui/open-webui:slim
+    restart: unless-stopped
+    volumes:
+      - ./config/open-webui:/app/backend/data
+    environment:
+      - UMASK=022
+      - TZ=${TZ}
+      - OLLAMA_BASE_URL=http://100.113.54.78:11434
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+      - RAG_EMBEDDING_ENGINE=ollama
+      - ENABLE_WEB_SEARCH=true
+      - WEB_SEARCH_ENGINE=searxng
+      - WEB_SEARCH_RESULT_COUNT=3
+      - WEB_SEARCH_CONCURRENT_REQUESTS=10
+      - SEARXNG_QUERY_URL="http://searxng:8080/search?q=<query>"
+    labels:
+      - "docktail.service.enable=true"
+      - "docktail.service.name=ariel"
+      - "docktail.service.port=8080"
+      - "docktail.service.service-protocol=https"
+
+  searxng:
+    container_name: searxng
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    volumes:
+      - ./config/searxng:/etc/searxng
+    environment:
+      - UMASK=022
+      - TZ=${TZ}
+
 secrets:
   duckdns_token:
     file: ./config/secrets/duckdns_token
